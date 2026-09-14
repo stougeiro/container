@@ -213,6 +213,6 @@ If you prefer containers that do exactly what you tell them — no more, no less
 Contributions are welcome.
 Feel free to open issues or submit pull requests.
 
-<br><br>
+<br>
 
 [<img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" width="170"/>](https://www.buymeacoffee.com/stougeiro)
