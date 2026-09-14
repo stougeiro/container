@@ -118,3 +118,13 @@
         expect(fn() => $manager->terminate())
             ->toThrow(RuntimeException::class);
     });
+
+    it('lifecycle methods execute without error on empty manager', function () {
+        $manager = new ServiceManager();
+
+        $manager->register();
+        $manager->boot();
+        $manager->terminate();
+
+        expect(true)->toBeTrue();
+    });

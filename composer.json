@@ -60,5 +60,9 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true
         }
+    },
+    "scripts": {
+        "test": "pest",
+        "test:performance": "pest --testsuite=Performance"
     }
 }

@@ -142,3 +142,71 @@
         expect(fn() => $container->get(BrokenImplementation::class))
             ->toThrow(ContainerException::class);
     });
+
+    /** 20 - set() duplicate → ContainerException
+     */
+    it('throws ContainerException when setting duplicate identifier', function () {
+        $container = new Container();
+        $container->set(FooInterface::class, Foo::class);
+
+        expect(fn() => $container->set(FooInterface::class, Bar::class))
+            ->toThrow(ContainerException::class);
+    });
+
+    /** 21 - singleton cache hit
+     */
+    it('singleton resolves once and returns cached instance', function () {
+        $container = new Container();
+        $container->singleton(FooInterface::class, Foo::class);
+
+        $first = $container->get(FooInterface::class);
+        $second = $container->get(FooInterface::class);
+
+        expect($first)->toBe($second)
+            ->and($first->value)->toBe('');
+    });
+
+    /** 22 - set() with shareable=true directly
+     */
+    it('set() with shareable true behaves as singleton', function () {
+        $container = new Container();
+        $container->set(FooInterface::class, Foo::class, true);
+
+        $a = $container->get(FooInterface::class);
+        $b = $container->get(FooInterface::class);
+
+        expect($a)->toBe($b);
+    });
+
+    /** 23 - set() without implementation uses id as class name
+     */
+    it('set() without implementation uses id as class name', function () {
+        $container = new Container();
+        $container->set(Foo::class);
+
+        expect($container->get(Foo::class))->toBeInstanceOf(Foo::class);
+    });
+
+    /** 24 - ContainerException chains previous throwable
+     */
+    it('ContainerException chains previous throwable', function () {
+        $container = new Container();
+        $container->singleton(FooInterface::class, BrokenFactory::class);
+
+        try {
+            $container->get(FooInterface::class);
+            expect(true)->toBeFalse();
+        } catch (ContainerException $e) {
+            expect($e->getPrevious())->toBeInstanceOf(RuntimeException::class);
+        }
+    });
+
+    /** 25 - has() returns true/false correctly
+     */
+    it('has() returns true for registered service', function () {
+        $container = new Container();
+        $container->bind(FooInterface::class, Foo::class);
+
+        expect($container->has(FooInterface::class))->toBeTrue()
+            ->and($container->has('nonexistent'))->toBeFalse();
+    });

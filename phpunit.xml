@@ -7,6 +7,10 @@
     <testsuites>
         <testsuite name="Test Suite">
             <directory suffix="Test.php">./tests</directory>
+            <exclude>./tests/Performance</exclude>
+        </testsuite>
+        <testsuite name="Performance">
+            <directory suffix="Test.php">./tests/Performance</directory>
         </testsuite>
     </testsuites>
     <source>
