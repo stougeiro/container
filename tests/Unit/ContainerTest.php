@@ -51,7 +51,7 @@
 
     /** 11 - set()
      */
-    it('11 registers a service using set()', function () {
+    it('registers a service using set()', function () {
         $container = new Container();
         $container->set(FooInterface::class, Foo::class);
 
@@ -60,7 +60,7 @@
 
     /** 12 - (set) bind()
      */
-    it('12 bind() creates a new instance every time', function () {
+    it('bind() creates a new instance every time', function () {
         $container = new Container();
         $container->bind(FooInterface::class, Foo::class);
 
@@ -72,7 +72,7 @@
 
     /** 13 - (set) singleton()
      */
-    it('13 singleton() returns the same instance', function () {
+    it('singleton() returns the same instance', function () {
         $container = new Container();
         $container->singleton(FooInterface::class, Foo::class);
 
@@ -84,7 +84,7 @@
 
     /** 14 - factory()
      */
-    it('14 resolves services using a factory class', function () {
+    it('resolves services using a factory class', function () {
         $container = new Container();
         $container->singleton(FooInterface::class, BarService::class);
 
@@ -96,7 +96,7 @@
 
     /** 15 - interface bound to implementation
      */
-    it('15 resolves interface when explicitly bound to implementation', function () {
+    it('resolves interface when explicitly bound to implementation', function () {
         $container = new Container();
         $container->singleton(FooInterface::class, Foo::class);
 
@@ -107,7 +107,7 @@
 
     /** 16 - NotFoundException
      */
-    it('16 throws NotFoundException when service is missing', function () {
+    it('throws NotFoundException when service is missing', function () {
         $container = new Container();
 
         expect(fn() => $container->get('missing'))
@@ -116,7 +116,7 @@
 
     /** 17 - interface without binding → NotFoundException
      */
-    it('17 throws NotFoundException when resolving interface without binding', function () {
+    it('throws NotFoundException when resolving interface without binding', function () {
         $container = new Container();
 
         expect(fn() => $container->get(FooInterface::class))
@@ -125,7 +125,7 @@
 
     /** 18 - BrokenFactory → ContainerException
      */
-    it('18 wraps factory errors inside ContainerException', function () {
+    it('wraps factory errors inside ContainerException', function () {
         $container = new Container();
         $container->singleton(FooInterface::class, BrokenFactory::class);
 
@@ -135,7 +135,7 @@
 
     /** 19 - BrokenImplementation → ContainerException
      */
-    it('19 wraps direct implementation errors inside ContainerException', function () {
+    it('wraps direct implementation errors inside ContainerException', function () {
         $container = new Container();
         $container->singleton(BrokenImplementation::class);
 

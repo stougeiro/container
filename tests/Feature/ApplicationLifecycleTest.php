@@ -96,7 +96,7 @@
 
     /** 31 Full application lifecycle
      */
-    it('31 runs full application lifecycle with multiple providers', function () {
+    it('runs full application lifecycle with multiple providers', function () {
         $container = new Container();
         $manager = new TestableServiceManager();
 
