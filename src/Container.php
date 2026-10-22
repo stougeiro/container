@@ -99,6 +99,15 @@
             $this->set($id, $implementation, true);
         }
 
+        /**
+         * @param string $id 
+         * @return mixed 
+         */
+        public function make(string $id): mixed
+        {
+            return $this->build($id);
+        }
+
 
         /**
          * Builds a concrete instance from the given implementation.
