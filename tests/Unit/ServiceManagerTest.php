@@ -91,17 +91,13 @@
             ->and($provider->terminated)->toBeTrue();
     });
 
-    it('provider is instantiated only once', function () {
+    it('rejects a second instance of the same provider class', function () {
         $container = new Container();
         $manager = new TestableServiceManager();
         $manager->add(new TestProvider($container));
 
-        $collection = $manager->getCollection();
-
-        $first = $collection[TestProvider::class];
-        $second = $collection[TestProvider::class];
-
-        expect($first)->toBe($second);
+        expect(fn() => $manager->add(new TestProvider($container)))
+            ->toThrow(InvalidArgumentException::class);
     });
 
     it('propagates provider exceptions during lifecycle', function () {
@@ -122,9 +118,7 @@
     it('lifecycle methods execute without error on empty manager', function () {
         $manager = new ServiceManager();
 
-        $manager->register();
-        $manager->boot();
-        $manager->terminate();
-
-        expect(true)->toBeTrue();
+        expect(fn() => $manager->register())->not->toThrow(Throwable::class)
+            ->and(fn() => $manager->boot())->not->toThrow(Throwable::class)
+            ->and(fn() => $manager->terminate())->not->toThrow(Throwable::class);
     });

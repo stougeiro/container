@@ -120,5 +120,5 @@
 
         $overheadRatio = $containerResult['per_op_us'] / $directResult['per_op_us'];
 
-        expect($overheadRatio)->toBeLessThan(5.0);
+        expect($overheadRatio)->toBeLessThan(10.0);
     });

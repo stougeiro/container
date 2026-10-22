@@ -6,14 +6,10 @@
     use Tests\Support\TestableServiceManager;
 
 
-    /** 3 fake interfaces
-     */
     interface AlphaInterface {}
     interface BetaInterface {}
     interface GammaInterface {}
 
-    /** 3 fake implementations
-     */
     class Alpha implements AlphaInterface {
         public function __construct(public string $value = 'alpha') {}
     }
@@ -34,8 +30,6 @@
         { return $this->container; }
     }
 
-    /** 3 fake providers
-     */
     class AlphaProvider extends TestableProviderAbstracted
     {
         public bool $registered = false;
@@ -94,8 +88,6 @@
     }
 
 
-    /** 31 Full application lifecycle
-     */
     it('runs full application lifecycle with multiple providers', function () {
         $container = new Container();
         $manager = new TestableServiceManager();
