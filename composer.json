@@ -63,6 +63,7 @@
     },
     "scripts": {
         "test": "pest",
-        "test:performance": "pest --testsuite=Performance"
+        "test:performance": "pest --testsuite=Performance",
+        "test:coverage": "pest --coverage"
     }
 }
