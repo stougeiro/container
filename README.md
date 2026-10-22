@@ -18,6 +18,9 @@ It provides a clean, predictable and high‑performance foundation for applicati
 - **Explicit service registration**  
   Register services using clear, intention‑revealing methods: `set()`, `bind()`, and `singleton()` — no autowiring, no magic.
 
+- **On‑demand instantiation**  
+  `make()` builds a concrete class immediately, without registering it. It bypasses any existing `bind()`/`singleton()` definition and always returns a fresh instance.
+
 - **Factory‑based instantiation**  
   Classes may implement `ServiceFactoryInterface` to control their own creation logic, ensuring predictable and testable instantiation.
 
@@ -77,6 +80,12 @@ $container->singleton(LoggerInterface::class, FileLogger::class);
  * Retrieving services */
 $logger = $container->get(LoggerInterface::class); // shared instance
 $cache = $container->get(CacheInterface::class); // new instance
+
+/**
+ * On‑demand instantiation
+ * make() takes a concrete class name, does not consult the registry
+ * and never caches — every call returns a fresh instance. */
+$foo = $container->make(Foo::class);
 ```
 
 ### Using a factory class
