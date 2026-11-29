@@ -1,126 +1,128 @@
-<?php
+<?php declare(strict_types=1);
 
-    use STDW\Contract\Container\ContainerInterface;
-    use STDW\Contract\Container\ServiceProviderAbstract;
-    use STDW\Container\Container;
-    use Tests\Support\TestableServiceManager;
+namespace Tests\Feature;
+
+use STDW\Contract\Container\ContainerInterface;
+use STDW\Contract\Container\ServiceProviderAbstract;
+use STDW\Container\Container;
+use Tests\Support\TestableServiceManager;
 
 
-    interface AlphaInterface {}
-    interface BetaInterface {}
-    interface GammaInterface {}
+interface AlphaInterface {}
+interface BetaInterface {}
+interface GammaInterface {}
 
-    class Alpha implements AlphaInterface {
-        public function __construct(public string $value = 'alpha') {}
-    }
+class Alpha implements AlphaInterface {
+    public function __construct(public string $value = 'alpha') {}
+}
 
-    class Beta implements BetaInterface {
-        public function __construct(public string $value = 'beta') {}
-    }
+class Beta implements BetaInterface {
+    public function __construct(public string $value = 'beta') {}
+}
 
-    class Gamma implements GammaInterface {
-        public function __construct(public string $value = 'gamma') {}
-    }
+class Gamma implements GammaInterface {
+    public function __construct(public string $value = 'gamma') {}
+}
 
-    /** TestableProviderAbstract
-     */
-    abstract class TestableProviderAbstract extends ServiceProviderAbstract
+/** TestableProviderAbstract
+ */
+abstract class TestableProviderAbstract extends ServiceProviderAbstract
+{
+    public function getContainer(): ContainerInterface
+    { return $this->container; }
+}
+
+class AlphaProvider extends TestableProviderAbstract
+{
+    public bool $registered = false;
+    public bool $booted = false;
+    public bool $terminated = false;
+
+    public function register(): void
     {
-        public function getContainer(): ContainerInterface
-        { return $this->container; }
+        $this->registered = true;
+        $this->container->singleton(AlphaInterface::class, Alpha::class);
     }
 
-    class AlphaProvider extends TestableProviderAbstract
+    public function boot(): void
+    { $this->booted = true; }
+
+    public function terminate(): void
+    { $this->terminated = true; }
+}
+
+class BetaProvider extends TestableProviderAbstract
+{
+    public bool $registered = false;
+    public bool $booted = false;
+    public bool $terminated = false;
+
+    public function register(): void
     {
-        public bool $registered = false;
-        public bool $booted = false;
-        public bool $terminated = false;
-
-        public function register(): void
-        {
-            $this->registered = true;
-            $this->container->singleton(AlphaInterface::class, Alpha::class);
-        }
-
-        public function boot(): void
-        { $this->booted = true; }
-
-        public function terminate(): void
-        { $this->terminated = true; }
+        $this->registered = true;
+        $this->container->singleton(BetaInterface::class, Beta::class);
     }
 
-    class BetaProvider extends TestableProviderAbstract
+    public function boot(): void
+    { $this->booted = true; }
+
+    public function terminate(): void
+    { $this->terminated = true; }
+}
+
+class GammaProvider extends TestableProviderAbstract
+{
+    public bool $registered = false;
+    public bool $booted = false;
+    public bool $terminated = false;
+
+    public function register(): void
     {
-        public bool $registered = false;
-        public bool $booted = false;
-        public bool $terminated = false;
-
-        public function register(): void
-        {
-            $this->registered = true;
-            $this->container->singleton(BetaInterface::class, Beta::class);
-        }
-
-        public function boot(): void
-        { $this->booted = true; }
-
-        public function terminate(): void
-        { $this->terminated = true; }
+        $this->registered = true;
+        $this->container->singleton(GammaInterface::class, Gamma::class);
     }
 
-    class GammaProvider extends TestableProviderAbstract
-    {
-        public bool $registered = false;
-        public bool $booted = false;
-        public bool $terminated = false;
+    public function boot(): void
+    { $this->booted = true; }
 
-        public function register(): void
-        {
-            $this->registered = true;
-            $this->container->singleton(GammaInterface::class, Gamma::class);
-        }
+    public function terminate(): void
+    { $this->terminated = true; }
+}
 
-        public function boot(): void
-        { $this->booted = true; }
 
-        public function terminate(): void
-        { $this->terminated = true; }
+it('runs full application lifecycle with multiple providers', function () {
+    $container = new Container();
+    $manager = new TestableServiceManager();
+
+    // register providers
+    $manager->add(new AlphaProvider($container));
+    $manager->add(new BetaProvider($container));
+    $manager->add(new GammaProvider($container));
+
+    // lifecycle
+    $manager->register();
+    $manager->boot();
+
+    // application runs (resolve services)
+    $alpha = $container->get(AlphaInterface::class);
+    $beta  = $container->get(BetaInterface::class);
+    $gamma = $container->get(GammaInterface::class);
+
+    // terminate
+    $manager->terminate();
+
+    // assertions
+    expect($alpha)->toBeInstanceOf(Alpha::class)
+        ->and($beta)->toBeInstanceOf(Beta::class)
+        ->and($gamma)->toBeInstanceOf(Gamma::class);
+
+    $collection = $manager->getCollection();
+
+    foreach ($collection as $provider) {
+        expect($provider->registered)->toBeTrue()
+            ->and($provider->booted)->toBeTrue()
+            ->and($provider->terminated)->toBeTrue();
+
+        expect($provider->getContainer())->toBe($container);
     }
-
-
-    it('runs full application lifecycle with multiple providers', function () {
-        $container = new Container();
-        $manager = new TestableServiceManager();
-
-        // register providers
-        $manager->add(new AlphaProvider($container));
-        $manager->add(new BetaProvider($container));
-        $manager->add(new GammaProvider($container));
-
-        // lifecycle
-        $manager->register();
-        $manager->boot();
-
-        // application runs (resolve services)
-        $alpha = $container->get(AlphaInterface::class);
-        $beta  = $container->get(BetaInterface::class);
-        $gamma = $container->get(GammaInterface::class);
-
-        // terminate
-        $manager->terminate();
-
-        // assertions
-        expect($alpha)->toBeInstanceOf(Alpha::class)
-            ->and($beta)->toBeInstanceOf(Beta::class)
-            ->and($gamma)->toBeInstanceOf(Gamma::class);
-
-        $collection = $manager->getCollection();
-
-        foreach ($collection as $provider) {
-            expect($provider->registered)->toBeTrue()
-                ->and($provider->booted)->toBeTrue()
-                ->and($provider->terminated)->toBeTrue();
-
-            expect($provider->getContainer())->toBe($container);
-        }
-    });
+});

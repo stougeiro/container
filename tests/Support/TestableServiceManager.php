@@ -1,12 +1,12 @@
-<?php 
+<?php declare(strict_types=1);
 
-    namespace Tests\Support;
+namespace Tests\Support;
 
-    use STDW\Container\ServiceManager;
+use STDW\Container\ServiceManager;
 
 
-    class TestableServiceManager extends ServiceManager
-    {
-        public function getCollection(): array
-        { return $this->collection; }
-    }
+class TestableServiceManager extends ServiceManager
+{
+    public function getCollection(): array
+    { return $this->collection; }
+}

@@ -1,124 +1,129 @@
-<?php
+<?php declare(strict_types=1);
 
-    use STDW\Container\Container;
-    use STDW\Container\ServiceManager;
-    use STDW\Contract\Container\ContainerInterface;
-    use STDW\Contract\Container\ServiceProviderAbstract;
-    use Tests\Support\TestableServiceManager;
+namespace Tests\Unit;
 
-
-    class TestProvider extends ServiceProviderAbstract
-    {
-        public bool $registered = false;
-        public bool $booted = false;
-        public bool $terminated = false;
-
-        public function register(): void
-        { $this->registered = true; }
-
-        public function boot(): void
-        { $this->booted = true; }
-
-        public function terminate(): void
-        { $this->terminated = true; }
-
-        public function getContainer(): ContainerInterface
-        { return $this->container; }
-    }
-
-    /** Without ServiceProviderInterface implementation */
-    class InvalidProvider {}
-
-    class BrokenProvider extends ServiceProviderAbstract
-    {
-        public function register(): void
-        { throw new RuntimeException("register failed"); }
-
-        public function boot(): void
-        { throw new RuntimeException("boot failed"); }
-
-        public function terminate(): void
-        { throw new RuntimeException("terminate failed"); }
-    }
+use InvalidArgumentException;
+use RuntimeException;
+use Throwable;
+use STDW\Container\Container;
+use STDW\Container\ServiceManager;
+use STDW\Contract\Container\ContainerInterface;
+use STDW\Contract\Container\ServiceProviderAbstract;
+use Tests\Support\TestableServiceManager;
 
 
-    it('provider verification when added', function () {
-        $container = new Container();
-        $manager = new TestableServiceManager();
-        $manager->add(new TestProvider($container));
+class TestProvider extends ServiceProviderAbstract
+{
+    public bool $registered = false;
+    public bool $booted = false;
+    public bool $terminated = false;
 
-        $collection = $manager->getCollection();
+    public function register(): void
+    { $this->registered = true; }
 
-        expect($collection[TestProvider::class])
-            ->toBeInstanceOf(TestProvider::class);
-    });
+    public function boot(): void
+    { $this->booted = true; }
 
-    it('provider receives the same container instance', function () {
-        $container = new Container();
-        $manager = new TestableServiceManager();
-        $manager->add(new TestProvider($container));
+    public function terminate(): void
+    { $this->terminated = true; }
 
-        $collection = $manager->getCollection();
-        $provider = $collection[TestProvider::class];
+    public function getContainer(): ContainerInterface
+    { return $this->container; }
+}
 
-        expect($provider->getContainer())->toBe($container);
-    });
+/** Without ServiceProviderInterface implementation */
+class InvalidProvider {}
 
-    it('throws when adding the same provider twice', function () {
-        $container = new Container();
-        $manager = new TestableServiceManager();
-        $testProvider = new TestProvider($container);
-        $manager->add($testProvider);
+class BrokenProvider extends ServiceProviderAbstract
+{
+    public function register(): void
+    { throw new RuntimeException("register failed"); }
 
-        expect(fn() => $manager->add($testProvider))
-            ->toThrow(InvalidArgumentException::class);
-    });
+    public function boot(): void
+    { throw new RuntimeException("boot failed"); }
 
-    it('executes register(), boot() and terminate() lifecycle', function () {
-        $container = new Container();
-        $manager = new TestableServiceManager();
-        $manager->add(new TestProvider($container));
+    public function terminate(): void
+    { throw new RuntimeException("terminate failed"); }
+}
 
-        $collection = $manager->getCollection();
-        $provider = $collection[TestProvider::class];
 
-        $manager->register();
-        $manager->boot();
-        $manager->terminate();
+it('provider verification when added', function () {
+    $container = new Container();
+    $manager = new TestableServiceManager();
+    $manager->add(new TestProvider($container));
 
-        expect($provider->registered)->toBeTrue()
-            ->and($provider->booted)->toBeTrue()
-            ->and($provider->terminated)->toBeTrue();
-    });
+    $collection = $manager->getCollection();
 
-    it('rejects a second instance of the same provider class', function () {
-        $container = new Container();
-        $manager = new TestableServiceManager();
-        $manager->add(new TestProvider($container));
+    expect($collection[TestProvider::class])
+        ->toBeInstanceOf(TestProvider::class);
+});
 
-        expect(fn() => $manager->add(new TestProvider($container)))
-            ->toThrow(InvalidArgumentException::class);
-    });
+it('provider receives the same container instance', function () {
+    $container = new Container();
+    $manager = new TestableServiceManager();
+    $manager->add(new TestProvider($container));
 
-    it('propagates provider exceptions during lifecycle', function () {
-        $container = new Container();
-        $manager = new ServiceManager();
-        $manager->add(new BrokenProvider($container));
+    $collection = $manager->getCollection();
+    $provider = $collection[TestProvider::class];
 
-        expect(fn() => $manager->register())
-            ->toThrow(RuntimeException::class);
+    expect($provider->getContainer())->toBe($container);
+});
 
-        expect(fn() => $manager->boot())
-            ->toThrow(RuntimeException::class);
+it('throws when adding the same provider twice', function () {
+    $container = new Container();
+    $manager = new TestableServiceManager();
+    $testProvider = new TestProvider($container);
+    $manager->add($testProvider);
 
-        expect(fn() => $manager->terminate())
-            ->toThrow(RuntimeException::class);
-    });
+    expect(fn() => $manager->add($testProvider))
+        ->toThrow(InvalidArgumentException::class);
+});
 
-    it('lifecycle methods execute without error on empty manager', function () {
-        $manager = new ServiceManager();
+it('executes register(), boot() and terminate() lifecycle', function () {
+    $container = new Container();
+    $manager = new TestableServiceManager();
+    $manager->add(new TestProvider($container));
 
-        expect(fn() => $manager->register())->not->toThrow(Throwable::class)
-            ->and(fn() => $manager->boot())->not->toThrow(Throwable::class)
-            ->and(fn() => $manager->terminate())->not->toThrow(Throwable::class);
-    });
+    $collection = $manager->getCollection();
+    $provider = $collection[TestProvider::class];
+
+    $manager->register();
+    $manager->boot();
+    $manager->terminate();
+
+    expect($provider->registered)->toBeTrue()
+        ->and($provider->booted)->toBeTrue()
+        ->and($provider->terminated)->toBeTrue();
+});
+
+it('rejects a second instance of the same provider class', function () {
+    $container = new Container();
+    $manager = new TestableServiceManager();
+    $manager->add(new TestProvider($container));
+
+    expect(fn() => $manager->add(new TestProvider($container)))
+        ->toThrow(InvalidArgumentException::class);
+});
+
+it('propagates provider exceptions during lifecycle', function () {
+    $container = new Container();
+    $manager = new ServiceManager();
+    $manager->add(new BrokenProvider($container));
+
+    expect(fn() => $manager->register())
+        ->toThrow(RuntimeException::class);
+
+    expect(fn() => $manager->boot())
+        ->toThrow(RuntimeException::class);
+
+    expect(fn() => $manager->terminate())
+        ->toThrow(RuntimeException::class);
+});
+
+it('lifecycle methods execute without error on empty manager', function () {
+    $manager = new ServiceManager();
+
+    expect(fn() => $manager->register())->not->toThrow(Throwable::class)
+        ->and(fn() => $manager->boot())->not->toThrow(Throwable::class)
+        ->and(fn() => $manager->terminate())->not->toThrow(Throwable::class);
+});
