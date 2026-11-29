@@ -3,11 +3,11 @@
     use STDW\Container\Container;
     use STDW\Container\ServiceManager;
     use STDW\Contract\Container\ContainerInterface;
-    use STDW\Contract\Container\ServiceProviderAbstracted;
+    use STDW\Contract\Container\ServiceProviderAbstract;
     use Tests\Support\TestableServiceManager;
 
 
-    class TestProvider extends ServiceProviderAbstracted
+    class TestProvider extends ServiceProviderAbstract
     {
         public bool $registered = false;
         public bool $booted = false;
@@ -29,7 +29,7 @@
     /** Without ServiceProviderInterface implementation */
     class InvalidProvider {}
 
-    class BrokenProvider extends ServiceProviderAbstracted
+    class BrokenProvider extends ServiceProviderAbstract
     {
         public function register(): void
         { throw new RuntimeException("register failed"); }

@@ -1,7 +1,7 @@
 <?php
 
     use STDW\Contract\Container\ContainerInterface;
-    use STDW\Contract\Container\ServiceProviderAbstracted;
+    use STDW\Contract\Container\ServiceProviderAbstract;
     use STDW\Container\Container;
     use Tests\Support\TestableServiceManager;
 
@@ -22,15 +22,15 @@
         public function __construct(public string $value = 'gamma') {}
     }
 
-    /** TestableProviderAbstracted
+    /** TestableProviderAbstract
      */
-    abstract class TestableProviderAbstracted extends ServiceProviderAbstracted
+    abstract class TestableProviderAbstract extends ServiceProviderAbstract
     {
         public function getContainer(): ContainerInterface
         { return $this->container; }
     }
 
-    class AlphaProvider extends TestableProviderAbstracted
+    class AlphaProvider extends TestableProviderAbstract
     {
         public bool $registered = false;
         public bool $booted = false;
@@ -49,7 +49,7 @@
         { $this->terminated = true; }
     }
 
-    class BetaProvider extends TestableProviderAbstracted
+    class BetaProvider extends TestableProviderAbstract
     {
         public bool $registered = false;
         public bool $booted = false;
@@ -68,7 +68,7 @@
         { $this->terminated = true; }
     }
 
-    class GammaProvider extends TestableProviderAbstracted
+    class GammaProvider extends TestableProviderAbstract
     {
         public bool $registered = false;
         public bool $booted = false;
