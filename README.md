@@ -25,7 +25,7 @@ It provides a clean, predictable and high‑performance foundation for applicati
   Classes may implement `ServiceFactoryInterface` to control their own creation logic, ensuring predictable and testable instantiation.
 
 - **Provider lifecycle management**  
-  ServiceProviderInterface defines `register()`, `boot()`, and `terminate()` phases, enabling modular initialization and teardown.
+  `ServiceProviderAbstract` (with `ServiceProviderInterface`) defines `register()`, `boot()`, and `terminate()` phases, enabling modular initialization and teardown.
 
 - **Framework‑agnostic design**  
   Contracts do not assume any specific container implementation, allowing different ecosystems to adopt and extend them freely.
@@ -122,12 +122,10 @@ $cache = $container->get(CacheInterface::class); // shared instance
 ### Using a Service Provider
 
 ```php
-class CacheServiceProvider implements ServiceProviderInterface
-{
-    public function __construct(
-        protected ContainerInterface $container
-    ) {}
+use STDW\Contract\Container\ServiceProviderAbstract;
 
+class CacheServiceProvider extends ServiceProviderAbstract
+{
     public function register(): void
     {
         // Register the cache service using the factory
@@ -142,8 +140,8 @@ class CacheServiceProvider implements ServiceProviderInterface
  * Registering the provider */
 use STDW\Container\ServiceManager;
 
-$manager = new ServiceManager($container);
-$manager->add(CacheServiceProvider::class);
+$manager = new ServiceManager();
+$manager->add(new CacheServiceProvider($container));
 
 /**
  * Executing the provider lifecycle */
@@ -176,10 +174,10 @@ $logger = container()->get(LoggerInterface::class);
 It also integrates seamlessly with the `ServiceManager`:
 
 ```php
-$manager = new ServiceManager(container());
+$manager = new ServiceManager();
 
 // Registering the provider
-$manager->add(AppProvider::class);
+$manager->add(new AppProvider(container()));
 
 // Executing the provider lifecycle
 $manager->register();
