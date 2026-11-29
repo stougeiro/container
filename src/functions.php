@@ -1,11 +1,13 @@
 <?php declare(strict_types=1);
 
-    use STDW\Contract\Container\ContainerInterface;
-    use STDW\Container\Container;
+use STDW\Contract\Container\ContainerInterface;
+use STDW\Container\Container;
 
 
-    /** @return ContainerInterface 
-     */
+/**
+ * @return ContainerInterface
+ */
+if ( ! function_exists('container')) {
     function container(): ContainerInterface
     {
         static $instance = null;
@@ -19,3 +21,4 @@
 
         return $instance;
     }
+}
