@@ -45,7 +45,7 @@
     },
     "require": {
         "php": ">=8.2",
-        "stougeiro/container-contract": "^4.0"
+        "stougeiro/container-contract": "^0.1"
     },
     "autoload-dev": {
         "psr-4": {
