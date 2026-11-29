@@ -44,7 +44,8 @@
         ]
     },
     "require": {
-        "php": ">=8.2",
+        "php": "^8.3",
+        "psr/container": "^2.0",
         "stougeiro/container-contract": "^0.1"
     },
     "autoload-dev": {
@@ -62,6 +63,7 @@
         }
     },
     "scripts": {
+        "stan": "@php vendor/bin/phpstan analyse -c phpstan.neon",
         "test": "pest",
         "test:performance": "pest --testsuite=Performance",
         "test:coverage": "pest --coverage"
