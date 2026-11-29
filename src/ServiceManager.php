@@ -4,13 +4,13 @@
 
     use InvalidArgumentException;
     use STDW\Contract\Container\ServiceManagerInterface;
-    use STDW\Contract\Container\ServiceProviderInterface;
+    use STDW\Contract\Container\ServiceProviderAbstract;
 
 
     class ServiceManager implements ServiceManagerInterface
     {
         /**
-         * @var array<string, ServiceProviderInterface> */
+         * @var array<string, ServiceProviderAbstract> */
         protected array $collection = [];
 
 
@@ -21,11 +21,11 @@
 
 
         /**
-         * @param ServiceProviderInterface $provider 
+         * @param ServiceProviderAbstract $provider 
          * @return void 
          * @throws InvalidArgumentException 
          */
-        public function add(ServiceProviderInterface $provider): void
+        public function add(ServiceProviderAbstract $provider): void
         {
             $fqcn = $provider::class;
 
