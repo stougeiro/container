@@ -36,3 +36,9 @@ it('container returns self when requested as interface', function () {
     expect($container)->toBeInstanceOf(ContainerInterface::class);
     expect($other)->toBeInstanceOf(ContainerInterface::class);
 });
+
+it('is safe to load the helper file more than once', function () {
+    require __DIR__ .'/../../src/functions.php';
+
+    expect(container())->toBeInstanceOf(ContainerInterface::class);
+});
