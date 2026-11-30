@@ -12,7 +12,7 @@ use STDW\Contract\Container\ServiceFactoryInterface;
 class Container implements ContainerInterface
 {
     /**
-     * @var array<string, array{concrete: callable|string|null, shareable: bool}>
+     * @var array<string, array{concrete: callable|string, shareable: bool}>
      */
     private array $entries = [];
 
@@ -117,18 +117,14 @@ class Container implements ContainerInterface
      * a factory receiving the container, ServiceFactoryInterface-based
      * classes and direct class instantiation.
      *
-     * @param callable|string|null $implementation
+     * @param callable|string $implementation
      * @return mixed
      * @throws ContainerException
      */
-    private function build(callable|string|null $implementation): mixed
+    private function build(callable|string $implementation): mixed
     {
-        if ( ! is_string($implementation) && is_callable($implementation)) {
-            return $implementation($this);
-        }
-
         if ( ! is_string($implementation)) {
-            throw new ContainerException('Invalid concrete definition');
+            return $implementation($this);
         }
 
         try
