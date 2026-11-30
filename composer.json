@@ -66,6 +66,6 @@
         "stan": "@php vendor/bin/phpstan analyse -c phpstan.neon",
         "test": "pest",
         "test:performance": "pest --testsuite=Performance",
-        "test:coverage": "pest --coverage"
+        "test:coverage": "pest --testsuite='Test Suite' --coverage --min=80"
     }
 }
